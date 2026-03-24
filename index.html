@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="default"/>
+<meta name="apple-mobile-web-app-title" content="Calorie Calc"/>
+<title>Borge Calorie Calculator</title>
+<link href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#f5f7f7;--card:#fff;--card-border:#e5e8e8;--text:#1a2424;--text-muted:#6b7a7a;
+  --primary:#0f9199;--primary-fg:#fff;--muted-bg:#eef1f1;--muted-fg:#6b7a7a;
+  --green:#10b981;--amber:#f59e0b;--sky:#0ea5e9;--radius:0.5rem;
+}
+@media(prefers-color-scheme:dark){
+  :root{
+    --bg:#121818;--card:#1a2222;--card-border:#2a3434;--text:#d4dede;--text-muted:#7a8a8a;
+    --primary:#3dbac2;--primary-fg:#fff;--muted-bg:#1e2a2a;--muted-fg:#7a8a8a;
+    --green:#34d399;--amber:#fbbf24;--sky:#38bdf8;
+  }
+}
+html{font-family:'Satoshi','Inter',system-ui,-apple-system,sans-serif;font-size:16px;-webkit-text-size-adjust:none;-webkit-font-smoothing:antialiased}
+body{background:var(--bg);color:var(--text);min-height:100dvh;line-height:1.5}
+.wrap{max-width:28rem;margin:0 auto;padding:1.25rem 1rem 6rem}
+
+/* Header */
+.header{display:flex;align-items:center;justify-content:space-between;margin-bottom:0.25rem}
+.header h1{font-size:1.15rem;font-weight:700;display:flex;align-items:center;gap:0.4rem;letter-spacing:-0.01em}
+.header h1 svg{color:var(--primary)}
+.subtitle{font-size:0.75rem;color:var(--text-muted);margin-bottom:1.25rem}
+
+/* Cards */
+.card{background:var(--card);border:1px solid var(--card-border);border-radius:var(--radius);margin-bottom:1rem;overflow:hidden}
+.card-body{padding:1rem}
+
+/* Form elements */
+label{display:block;font-size:0.8125rem;font-weight:600;margin-bottom:0.35rem;color:var(--text)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:0.75rem;margin-bottom:0.75rem}
+.field{margin-bottom:0.75rem}
+.input-wrap{position:relative}
+.input-wrap input{width:100%;height:2.75rem;padding:0 2.75rem 0 0.75rem;border:1px solid var(--card-border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:1rem;font-weight:500;font-family:inherit;font-variant-numeric:tabular-nums}
+.input-wrap input:focus{outline:2px solid var(--primary);outline-offset:-1px;border-color:var(--primary)}
+.input-wrap .unit{position:absolute;right:0.75rem;top:50%;transform:translateY(-50%);font-size:0.7rem;color:var(--text-muted);font-weight:500;pointer-events:none}
+
+/* Gender toggle */
+.toggle-row{display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.75rem}
+.toggle-btn{height:2.5rem;border:none;border-radius:var(--radius);font-size:0.875rem;font-weight:600;font-family:inherit;cursor:pointer;transition:all 0.15s}
+.toggle-btn.active{background:var(--primary);color:var(--primary-fg)}
+.toggle-btn:not(.active){background:var(--muted-bg);color:var(--muted-fg)}
+
+/* Select */
+select{width:100%;height:2.75rem;padding:0 0.75rem;border:1px solid var(--card-border);border-radius:var(--radius);background:var(--bg);color:var(--text);font-size:0.875rem;font-weight:500;font-family:inherit;appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%236b7a7a' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 0.75rem center}
+select:focus{outline:2px solid var(--primary);outline-offset:-1px}
+
+/* Slider */
+.slider-wrap{margin-bottom:0.75rem}
+.slider-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.35rem}
+.slider-val{font-size:0.875rem;font-weight:700;color:var(--primary);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:2rem;-webkit-appearance:none;background:transparent;margin:0}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--muted-bg)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--primary);border:3px solid var(--card);box-shadow:0 1px 3px rgba(0,0,0,0.15);margin-top:-8px;cursor:pointer}
+.slider-labels{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted)}
+
+/* Advanced toggle */
+.adv-toggle{display:flex;align-items:center;gap:0.25rem;font-size:0.75rem;color:var(--text-muted);cursor:pointer;border:none;background:none;font-family:inherit;padding:0.25rem 0}
+
+/* Mini stats */
+.mini-stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0.5rem;margin-bottom:1rem}
+.mini-stat{background:var(--muted-bg);border-radius:var(--radius);padding:0.625rem 0.5rem;text-align:center}
+.mini-stat .lbl{font-size:0.7rem;color:var(--text-muted);font-weight:500}
+.mini-stat .val{font-size:0.8125rem;font-weight:700;font-variant-numeric:tabular-nums;margin-top:0.15rem}
+
+/* Macro card */
+.macro-card{margin-bottom:0.75rem}
+.macro-header{display:flex;justify-content:space-between;align-items:center;padding:0.75rem 1rem;background:var(--muted-bg)}
+.macro-header .title{font-size:0.8125rem;font-weight:600;display:flex;align-items:center;gap:0.4rem}
+.macro-header .kcal{font-size:1.25rem;font-weight:700;font-variant-numeric:tabular-nums}
+.macro-header .kcal-unit{font-size:0.7rem;color:var(--text-muted);margin-left:0.2rem}
+.macro-body{padding:1rem}
+.macro-context{display:flex;justify-content:space-between;align-items:center;font-size:0.7rem;color:var(--text-muted);margin-bottom:0.75rem}
+.badge{display:inline-block;padding:0.15rem 0.5rem;border-radius:9999px;background:var(--muted-bg);font-size:0.7rem;font-weight:500}
+.macro-row{margin-bottom:0.625rem}
+.macro-row-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem}
+.macro-row-head .name{font-size:0.75rem;font-weight:500}
+.macro-row-head .grams{font-size:0.8125rem;font-weight:600;font-variant-numeric:tabular-nums}
+.bar-bg{height:8px;width:100%;border-radius:4px;background:var(--muted-bg);overflow:hidden}
+.bar-fill{height:100%;border-radius:4px;transition:width 0.4s ease}
+.bar-green{background:var(--green)}
+.bar-amber{background:var(--amber)}
+.bar-sky{background:var(--sky)}
+.macro-footer{display:flex;justify-content:space-between;font-size:0.7rem;color:var(--text-muted);padding-top:0.5rem;border-top:1px solid var(--card-border);margin-top:0.75rem}
+
+/* Reference cards */
+.ref-title{font-size:0.7rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;color:var(--text-muted);margin-bottom:0.75rem}
+.af-item{padding:0.625rem 0.75rem;border-radius:var(--radius);margin-bottom:0.5rem;cursor:pointer;transition:all 0.15s;background:var(--muted-bg)}
+.af-item.selected{background:color-mix(in srgb,var(--primary) 12%,transparent);outline:1px solid color-mix(in srgb,var(--primary) 30%,transparent)}
+.af-item .af-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:0.2rem}
+.af-item .af-name{font-size:0.875rem;font-weight:600}
+.af-item.selected .af-name{color:var(--primary)}
+.af-item .af-badges{display:flex;gap:0.35rem}
+.af-item .af-badge{padding:0.1rem 0.4rem;border-radius:var(--radius);background:var(--card);font-size:0.7rem;font-weight:500;font-variant-numeric:tabular-nums}
+.af-item .af-desc{font-size:0.75rem;color:var(--text-muted);line-height:1.4}
+
+.df-row{display:flex;justify-content:space-between;align-items:baseline;font-size:0.875rem;margin-bottom:0.35rem}
+.df-label{font-weight:500}
+.df-range{font-weight:600;color:var(--primary);font-variant-numeric:tabular-nums}
+.df-note{font-size:0.7rem;color:var(--text-muted);margin-left:0.5rem}
+
+.copyright{text-align:center;font-size:0.7rem;color:var(--text-muted);margin:1.5rem 0 0.5rem}
+.attribution{text-align:center;font-size:0.7rem;color:var(--text-muted);margin-top:0.5rem}
+.attribution a{color:var(--text-muted);text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap" id="app"></div>
+<script>
+const ACTIVITY_FACTORS=[
+  {label:"Sedentary",desc:"Little to no activity",men:1.0,women:1.0},
+  {label:"Low Activity",desc:"3,000\u20135,000 steps/day",men:1.11,women:1.09},
+  {label:"Moderately Active",desc:"6,000\u20138,000 steps + light exercise 1\u20133x/wk",men:1.25,women:1.23},
+  {label:"Very Active",desc:"10,000+ steps + moderate-high training 5\u20136x/wk",men:1.48,women:1.43},
+  {label:"Extremely Active",desc:"Hard training 1\u20132x/day or physical job 5\u20137x/wk",men:1.78,women:1.7}
+];
+const DIET_GUIDES=[
+  {label:"PSMF / Max Deficit",range:"\u2014",note:"Obese (10 kcal/kg BW minimum)"},
+  {label:"Overweight",range:"0.5 \u2013 0.8",note:"21%+ men, 33%+ women"},
+  {label:"Beginner",range:"0.6 \u2013 1.1",note:"Can recomp (build muscle + lose fat)"},
+  {label:"Intermediate",range:"0.8 \u2013 1.05",note:"Most people"},
+  {label:"Advanced/Elite",range:"0.95 \u2013 1.025",note:"Significant risk muscle loss/fat gain"}
+];
+
+let state={gender:"men",bw:185,bf:20,actIdx:2,tef:1.15,trainMin:45,diet:0.80,fatPct:35,protLb:0.8,showAdv:false};
+let focusField=null;
+
+function calc(){
+  const kg=state.bw*0.4536, ffmKg=kg*(1-state.bf/100), ffmLbs=ffmKg/0.4536;
+  const bmr=370+21.6*ffmKg;
+  const af=ACTIVITY_FACTORS[state.actIdx];
+  const actF=state.gender==="men"?af.men:af.women;
+  const strCal=0.03*state.trainMin*kg;
+  const maintR=bmr*actF*state.tef;
+  const maintT=(bmr*actF+strCal)*state.tef;
+  const fp=state.fatPct/100;
+  const rProt=state.bw*state.protLb, rFat=maintR*fp/9, rKcal=maintR*state.diet, rCarbs=(rKcal-rFat*9-rProt*4)/4;
+  const tProt=state.bw*state.protLb, tFat=maintR*fp/9, tKcal=maintT*state.diet, tCarbs=(tKcal-tFat*9-tProt*4)/4;
+  return{ffmLbs,bmr,strCal,maintR,maintT,
+    rest:{p:Math.round(rProt),f:Math.round(rFat),c:Math.round(rCarbs),k:Math.round(rKcal)},
+    train:{p:Math.round(tProt),f:Math.round(tFat),c:Math.round(tCarbs),k:Math.round(tKcal)}};
+}
+
+function macroCard(title,icon,m,maint){
+  const def=Math.round(maint-m.k);
+  const total=m.p+m.f+m.c||1;
+  const badge=def>0?`${def} kcal deficit`:def<0?`${Math.abs(def)} kcal surplus`:"Maintenance";
+  return`<div class="card macro-card"><div class="macro-header"><span class="title">${icon} ${title}</span><span><span class="kcal">${m.k.toLocaleString()}</span><span class="kcal-unit">kcal</span></span></div><div class="macro-body"><div class="macro-context"><span>Maintenance: ${Math.round(maint).toLocaleString()} kcal</span><span class="badge">${badge}</span></div>`+
+  macroRow("Protein",m.p,"bar-green",m.p/total*100)+macroRow("Fat",m.f,"bar-amber",m.f/total*100)+macroRow("Carbs",m.c,"bar-sky",m.c/total*100)+
+  `<div class="macro-footer"><span>P: ${m.p*4} kcal</span><span>F: ${m.f*9} kcal</span><span>C: ${m.c*4} kcal</span></div></div></div>`;
+}
+function macroRow(name,g,cls,pct){
+  return`<div class="macro-row"><div class="macro-row-head"><span class="name">${name}</span><span class="grams">${g}g</span></div><div class="bar-bg"><div class="${cls} bar-fill" style="width:${Math.max(0,Math.min(100,pct))}%"></div></div></div>`;
+}
+
+function inputField(id,lbl,val,unit){
+  return`<div><label>${lbl}</label><div class="input-wrap"><input type="text" inputmode="decimal" id="${id}" value="${val}" data-field="${id}"><span class="unit">${unit}</span></div></div>`;
+}
+
+function render(){
+  const r=calc();
+  const af=ACTIVITY_FACTORS[state.actIdx];
+  const afVal=state.gender==="men"?af.men:af.women;
+  const app=document.getElementById("app");
+  app.innerHTML=`
+  <div class="header"><h1><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg> Calorie Calculator</h1></div>
+  <div class="subtitle">Based on Borge Fagerli's methodology</div>
+
+  <div class="card"><div class="card-body">
+    <label>Gender</label>
+    <div class="toggle-row">
+      <button class="toggle-btn ${state.gender==="men"?"active":""}" onclick="setGender('men')">Male</button>
+      <button class="toggle-btn ${state.gender==="women"?"active":""}" onclick="setGender('women')">Female</button>
+    </div>
+    <div class="row">${inputField("bw","Bodyweight",state.bw,"lbs")}${inputField("bf","Body Fat",state.bf,"%")}</div>
+    <div class="field"><label>Activity Level</label>
+    <select id="actSelect" onchange="setAct(this.value)">
+      ${ACTIVITY_FACTORS.map((a,i)=>`<option value="${i}"${i===state.actIdx?" selected":""}>${a.label} — ${a.desc} · ${state.gender==="men"?a.men:a.women}</option>`).join("")}
+    </select></div>
+    <div class="row">${inputField("trainMin","Training Time",state.trainMin,"min")}${inputField("protLb","Protein",state.protLb,"g/lb")}</div>
+    <div class="slider-wrap">
+      <div class="slider-header"><label style="margin:0">Diet Factor</label><span class="slider-val">${state.diet.toFixed(2)}</span></div>
+      <input type="range" min="0.50" max="1.30" step="0.01" value="${state.diet}" oninput="state.diet=+this.value;render()">
+      <div class="slider-labels"><span>0.5 — Cut</span><span>1.0 — Maintain</span><span>1.3 — Bulk</span></div>
+    </div>
+    <button class="adv-toggle" onclick="state.showAdv=!state.showAdv;render()">${state.showAdv?"▲":"▼"} Advanced Settings</button>
+    ${state.showAdv?`<div class="row" style="margin-top:0.5rem">${inputField("tef","TEF",state.tef,"")}${inputField("fatPct","Fat %",state.fatPct,"%")}</div>`:""}
+  </div></div>
+
+  <div class="mini-stats">
+    <div class="mini-stat"><div class="lbl">FFM</div><div class="val">${r.ffmLbs.toFixed(1)} lbs</div></div>
+    <div class="mini-stat"><div class="lbl">BMR</div><div class="val">${Math.round(r.bmr)} kcal</div></div>
+    <div class="mini-stat"><div class="lbl">Training</div><div class="val">+${Math.round(r.strCal)} kcal</div></div>
+  </div>
+
+  ${macroCard("Rest Days","☽",r.rest,r.maintR)}
+  ${macroCard("Training Days","🏋",r.train,r.maintT)}
+
+  <div class="card"><div class="card-body">
+    <div class="ref-title">Activity Factor Reference</div>
+    ${ACTIVITY_FACTORS.map((a,i)=>`<div class="af-item${i===state.actIdx?" selected":""}" onclick="setAct(${i})"><div class="af-top"><span class="af-name">${a.label}</span><div class="af-badges"><span class="af-badge">M: ${a.men}</span><span class="af-badge">F: ${a.women}</span></div></div><div class="af-desc">${a.desc}</div></div>`).join("")}
+  </div></div>
+
+  <div class="card"><div class="card-body">
+    <div class="ref-title">Diet Factor Guide</div>
+    ${DIET_GUIDES.map(g=>`<div class="df-row"><span class="df-label">${g.label}</span><span><span class="df-range">${g.range}</span><span class="df-note">${g.note}</span></span></div>`).join("")}
+  </div></div>
+
+  <div class="copyright">Copyright Borge A. Fagerli</div>
+  <div class="attribution"><a href="https://www.perplexity.ai/computer" target="_blank" rel="noopener noreferrer">Created with Perplexity Computer</a></div>`;
+
+  // Restore focus if user was editing
+  if(focusField){
+    const el=document.getElementById(focusField);
+    if(el){el.focus();const len=el.value.length;el.setSelectionRange(len,len)}
+  }
+}
+
+function setGender(g){state.gender=g;render()}
+function setAct(i){state.actIdx=+i;render()}
+
+// Commit-on-blur input handling
+document.addEventListener("focus",function(e){
+  if(e.target.matches("[data-field]")){
+    focusField=e.target.id;
+    e.target.select();
+  }
+},true);
+
+document.addEventListener("blur",function(e){
+  if(e.target.matches("[data-field]")){
+    commitField(e.target);
+    focusField=null;
+  }
+},true);
+
+document.addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&e.target.matches("[data-field]")){
+    commitField(e.target);
+    e.target.blur();
+    focusField=null;
+  }
+});
+
+function commitField(el){
+  const id=el.dataset.field;
+  const v=parseFloat(el.value);
+  if(isNaN(v)){el.value=state[id];return}
+  const limits={bw:[80,500],bf:[3,60],trainMin:[0,180],protLb:[0.3,2],tef:[1,1.3],fatPct:[10,75]};
+  const[mn,mx]=limits[id]||[0,9999];
+  state[id]=Math.min(mx,Math.max(mn,v));
+  render();
+}
+
+render();
+</script>
+</body>
+</html>
